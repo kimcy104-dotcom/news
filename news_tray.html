@@ -664,14 +664,7 @@ function restoreIcons(){ hidden = []; saveHidden(); renderPicker(); }
 function chooseIcon(id){ chosen[pickCat] = id; saveIcons(); buildTray(); renderPicker(); }
 function resetIcons(){ chosen = Object.assign({}, DEFAULT_ICONS); saveIcons(); buildTray(); renderPicker(); }
 
-function esc(t){
-  return String(t ?? '')
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, ''');
-}
+function esc(t){ return String(t ?? '').replace(/[&<>]/g, ''); }
 const isUrl = u => /^https?:\/\//.test(u||'');
 
 function catData(key){
