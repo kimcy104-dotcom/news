@@ -141,6 +141,12 @@
   .sc.c2{background:#3a2a30;color:#e5a8bd}
   .sc.c3{background:#f3cfdb;color:#3b2a30}
   .sc.wide{grid-column:span 2}
+  .collage.rects{grid-template-columns:1fr;gap:.55cqw}
+  .sc.rect{min-height:0;padding:.9cqw 1.1cqw;gap:.35em;border-radius:.5cqw}
+  .sc.rect .rh{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}
+  .sc.rect .rh b{font-size:1.15cqw;line-height:1.25}
+  .sc.rect .rh small{font-size:.75cqw;opacity:.7;white-space:nowrap}
+  .sc.rect p{font-size:1.1cqw;font-weight:700;line-height:1.4}
   .pic{background:transparent;display:flex;align-items:center;justify-content:center;min-height:12cqw;padding:6%}
   .pic img{max-width:86%;max-height:11cqw;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
   .pic.dash{outline:2px dashed #b9909f;outline-offset:-8px;border-radius:14px}
@@ -216,6 +222,8 @@
   a.ni:hover{transform:translateX(3px)}
   .ni b{display:block;font-size:1.15cqw;line-height:1.3}
   .ni p{font-size:.95cqw;line-height:1.35;color:#6d5a61;margin-top:.25em}
+  .ni.br b{display:flex;align-items:center;gap:.5em}
+  .ni .rk{display:inline-flex;align-items:center;justify-content:center;width:1.5cqw;height:1.5cqw;border-radius:50%;background:#e58aa9;color:#fff;font-size:.85cqw;flex:none}
   .ni small{display:block;font-size:.85cqw;color:#d06b90;margin-top:.3em}
   .empty{font-family:'Noto Sans KR',sans-serif;color:#b08a99;font-size:1.2cqw;text-align:center;padding:12% 6%;line-height:1.5}
 
@@ -238,9 +246,9 @@
     .panel,.rpanel{border-radius:18px;padding:14px}
     .ptitle{font-size:20px} .ptitle small{font-size:12px}
     .sc{min-height:120px} .sc .th{width:26px;height:26px} .sc .h b{font-size:13px} .sc .h small{font-size:11px}
-    .sc p{font-size:15px} .pic{min-height:110px} .pic img{max-height:100px}
+    .sc p{font-size:15px} .sc.rect .rh b{font-size:15px} .sc.rect .rh small{font-size:11px} .sc.rect p{font-size:14px} .pic{min-height:110px} .pic img{max-height:100px}
     .nl{gap:10px} .ni{border-radius:10px;padding:10px 12px;border-left-width:4px}
-    .ni b{font-size:15px} .ni p{font-size:13px} .ni small{font-size:12px} .empty{font-size:14px}
+    .ni b{font-size:15px} .ni .rk{width:20px;height:20px;font-size:12px} .ni p{font-size:13px} .ni small{font-size:12px} .empty{font-size:14px}
   }
 </style>
 </head>
@@ -385,7 +393,7 @@ function todayStr(withDay){ const d = new Date();
 const iconSrc = id => ICONS[id] || ICONS[ICON_IDS[0]];
 
 const CATS = [
-  {key:'fashion',   name:'패션',   desc:'트렌드·브랜드·런웨이 소식', list:'blogs', listTitle:'블로그 추천글', note:'celebs', box:[25.4,21.0,16.7,22.9], tag:{bg:'#fffae4',left:'6%',bottom:'8%'}},
+  {key:'fashion',   name:'패션',   desc:'트렌드·브랜드·런웨이 소식', list:'brands', listTitle:'오늘 뜨는 브랜드', center:'rects', note:'celebs', box:[25.4,21.0,16.7,22.9], tag:{bg:'#fffae4',left:'6%',bottom:'8%'}},
   {key:'economy', layout:'paper', en:'ECONOMY', listTitle:'총 정리', list:'summary',   name:'경제',   desc:'금리·물가·시장 흐름',     box:[43.75,21.0,15.35,22.9], tag:{bg:'#ffccd4',left:'50%',bottom:'4%',center:true}},
   {key:'politics', layout:'paper', en:'POLITICS', listTitle:'총 정리', list:'summary',  name:'정치',   desc:'국회·정부·외교 이슈',     box:[60.5,21.0,15.2,22.9], tag:{bg:'#edf6d7',right:'4%',bottom:'12%'}},
   {key:'society', layout:'paper', en:'SOCIETY', listTitle:'총 정리', list:'summary',   name:'사회',   desc:'생활·교육·사건 소식',     box:[25.1,46.4,24.0,35.7], tag:{bg:'#ffe1e8',left:'19%',bottom:'5%'}},
@@ -677,7 +685,7 @@ function catData(key){
   const d = NEWS[key];
   if(Array.isArray(d)) return {overview:'', summary:[], news:d};      // 예전 형식도 허용
   const arr = k => (d && Array.isArray(d[k])) ? d[k] : [];
-  return {overview:(d&&d.overview)||'', summary:arr('summary'), news:arr('news'), blogs:arr('blogs'), celebs:arr('celebs').filter(Boolean), papers:arr('papers')};
+  return {overview:(d&&d.overview)||'', summary:arr('summary'), news:arr('news'), blogs:arr('blogs'), celebs:arr('celebs').filter(Boolean), papers:arr('papers'), brands:arr('brands')};
 }
 
 function renderCategory(key){
@@ -734,7 +742,12 @@ function renderCategory(key){
   document.getElementById('p-title').textContent = c.center==='papers' ? c.name + ' 논문 정리' : c.name;
   document.getElementById('p-date').textContent = todayStr(true);
   const col = document.getElementById('collage');
-  if(!d.summary.length){
+  col.classList.toggle('rects', c.center==='rects');
+  if(c.center==='rects'){                                  // 패션: 이미지 없는 직사각형 카드
+    col.innerHTML = d.summary.length
+      ? d.summary.map((s,i)=>`<div class="sc rect c${i%4}"><div class="rh"><b>${esc(s.title)}</b><small>${esc(s.subtitle)}</small></div><p>${esc(s.text)}</p></div>`).join('')
+      : `<div class="sc rect c0"><div class="rh"><b>${c.name} 정리</b><small>Gemini</small></div><p>아직 정리된 내용이 없어요. 곧 채워질 예정이에요.</p></div>`;
+  } else if(!d.summary.length){
     col.innerHTML = `<div class="sc c0 wide"><div class="h"><span class="th"><img src="${main}"></span><div><b>${c.name} 정리</b><small>Gemini</small></div></div><p>아직 정리된 내용이 없어요. 곧 맛있게 채워질 예정!</p><div class="foot"><i></i>Gemini 요약</div></div>
       <div class="pic dash"><img src="${extra[1]}"></div><div class="sc c1"><p>뉴스가 들어오면 주제별 카드로 정리돼요</p></div>`;
   } else {
@@ -752,12 +765,19 @@ function renderCategory(key){
 
   // 오른쪽 칸: 기사 목록 / 패션=블로그 추천글 / 경제·정치·사회=총 정리
   const mode = c.list || 'news';
-  const items = mode==='blogs' ? d.blogs : mode==='summary' ? d.summary : d.news;
+  const items = mode==='brands' ? d.brands : mode==='blogs' ? d.blogs : mode==='summary' ? d.summary : d.news;
   document.getElementById('r-title').textContent = c.listTitle || '기사 목록';
   document.getElementById('r-count').textContent = items.length ? items.length + (mode==='news' ? '건' : '개') : '';
   const list = document.getElementById('list');
   if(!items.length){
-    list.innerHTML = `<div class="empty">${mode==='blogs' ? '아직 담긴 추천글이 없어요.' : mode==='summary' ? '아직 정리된 내용이 없어요.' : '아직 담긴 기사가 없어요.'}</div>`; return; }
+    list.innerHTML = `<div class="empty">${mode==='brands' ? '오늘 뜨는 브랜드가 곧 채워질 예정이에요.' : mode==='blogs' ? '아직 담긴 추천글이 없어요.' : mode==='summary' ? '아직 정리된 내용이 없어요.' : '아직 담긴 기사가 없어요.'}</div>`; return; }
+  if(mode==='brands'){
+    list.innerHTML = items.map((b,i)=>{
+      const inner = `<b><span class="rk">${i+1}</span>${esc(b.name)}</b><p>${esc(b.reason)}</p><small>${[b.category,b.source].filter(Boolean).map(esc).join(' · ')}</small>`;
+      return /^https?:\/\//.test(b.url||'') ? `<a class="ni br" href="${esc(b.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="ni br">${inner}</div>`;
+    }).join('');
+    return;
+  }
   if(mode==='summary'){
     list.innerHTML = items.map((s,i)=>`<div class="ni"><b>${i+1}. ${esc(s.title)}</b><p>${esc(s.text)}</p><small>${esc(s.subtitle)}</small></div>`).join('');
     return;
