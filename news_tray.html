@@ -194,7 +194,7 @@
   .pbg-btn:hover{transform:scale(1.1)}
   .panel.custom-bg,.rpanel.custom-bg{background-attachment:local}
 
-  /* 가운데: 신문 지면 (경제·정치·사회) */
+  /* 가운데: 신문 지면 (경제·정치·사회) - 이미지 없이 글로만 */
   .paper{display:none}
   .panel.paper-mode{background:#fbf8f1;padding:1.1cqw 1.2cqw;border-radius:1.2cqw;
     box-shadow:inset 0 0 0 1px #e6dccb;scrollbar-width:none}
@@ -218,10 +218,6 @@
   .pp-art h4 a:hover{text-decoration:underline}
   .pp-art p{font-size:.85cqw;line-height:1.55;text-align:justify;color:#2b2724}
   .pp-art small{display:block;font-family:'Noto Sans KR',sans-serif;font-size:.7cqw;color:#b0657f;margin-top:.15cqw}
-  .pp-fig{break-inside:avoid;margin:.1cqw 0 .7cqw;text-align:center}
-  .pp-fig img{width:100%;max-height:11cqw;object-fit:cover;border-radius:.4cqw;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
-  .pp-fig.icon img{width:auto;max-width:88%;max-height:9cqw;object-fit:contain}
-  .pp-fig figcaption{font-family:'Noto Sans KR',sans-serif;font-size:.68cqw;color:#666;margin-top:.2cqw;text-align:left}
   .pp-ph{height:.55cqw;background:#e9e2d5;border-radius:2px;margin:.35cqw 0}
   .pp-empty{font-family:'Noto Sans KR',sans-serif;font-size:.82cqw;color:#8a7f74;text-align:center;margin:.4cqw 0 .6cqw}
 
@@ -249,8 +245,7 @@
     .panel.paper-mode{padding:14px}
     .pp-mast{font-size:11px} .pp-mast b{font-size:14px} .pp-sec .en{font-size:26px} .pp-sec .ko{font-size:12px}
     .pp-head{font-size:21px} .pp-byline{font-size:11px} .pp-cols{column-count:1}
-    .pp-art h4{font-size:15px} .pp-art p{font-size:13px} .pp-art small,.pp-fig figcaption,.pp-empty{font-size:11px}
-    .pp-fig img{max-height:160px}
+    .pp-art h4{font-size:15px} .pp-art p{font-size:13px} .pp-art small,.pp-empty{font-size:11px}
     .note .nh,.foot{font-size:12px} .note .nh i{width:14px;height:14px} .foot i{width:11px;height:11px}
     .panel,.rpanel{border-radius:18px;padding:14px}
     .ptitle{font-size:20px} .ptitle small{font-size:12px}
@@ -669,7 +664,14 @@ function restoreIcons(){ hidden = []; saveHidden(); renderPicker(); }
 function chooseIcon(id){ chosen[pickCat] = id; saveIcons(); buildTray(); renderPicker(); }
 function resetIcons(){ chosen = Object.assign({}, DEFAULT_ICONS); saveIcons(); buildTray(); renderPicker(); }
 
-function esc(t){ return String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function esc(t){
+  return String(t ?? '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
 const isUrl = u => /^https?:\/\//.test(u||'');
 
 function catData(key){
@@ -835,22 +837,18 @@ function renderPapers(c, d){
   }).join('');
 }
 
-// 신문 지면 그리기 (경제·정치·사회 대표 뉴스 이미지 지원)
+// 신문 지면 그리기 (이미지 없이 글로만 채우기)
 function renderPaper(c, d, main, extra){
   const now = new Date();
   const date = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일`;
   const link = (n, html) => isUrl(n.url) ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${html}</a>` : html;
   const news = d.news;
-  const hasPhoto = isUrl(d.image);
-  const figHtml = hasPhoto
-    ? `<figure class="pp-fig"><img src="${esc(d.image)}" alt="오늘의 ${c.name} 대표 사진"><figcaption>▲ 오늘의 ${c.name} 대표 뉴스</figcaption></figure>`
-    : `<figure class="pp-fig icon"><img src="${main}" alt=""><figcaption>▲ 오늘의 ${c.name}</figcaption></figure>`;
   let h = `<div class="pp-mast"><b>TRAY DAILY</b><span>${date}</span><span>${CATS.indexOf(c)+1}면</span></div>
     <div class="pp-sec"><span class="en">${c.en}</span><span class="ko">오늘의 ${c.name} 뉴스</span></div>`;
   if(!news.length){
     h += `<div class="pp-head">오늘의 ${c.name} 헤드라인이 곧 실릴 예정이에요</div>
       <div class="pp-empty">기사가 들어오면 이 지면에 신문처럼 정리돼요.</div>
-      <div class="pp-cols">${figHtml}
+      <div class="pp-cols">
       ${Array.from({length:14},(_,i)=>`<div class="pp-ph" style="width:${[100,92,97,80,100,88,95,70,100,90,85,98,76,93][i]}%"></div>`).join('')}</div>`;
     document.getElementById('paper').innerHTML = h; return;
   }
@@ -858,11 +856,9 @@ function renderPaper(c, d, main, extra){
   h += `<div class="pp-head">${link(top, esc(top.title))}</div>
     <div class="pp-byline">${esc(top.source)}${top.source&&top.date?' · ':''}${esc(top.date)}</div>
     <div class="pp-cols">
-      <div class="pp-art"><p>${esc(top.summary)}</p></div>
-      ${figHtml}`;
-  news.slice(1).forEach((n,i)=>{
+      <div class="pp-art"><p>${esc(top.summary)}</p></div>`;
+  news.slice(1).forEach((n)=>{
     h += `<div class="pp-art"><h4>${link(n, esc(n.title))}</h4><p>${esc(n.summary)}</p><small>${esc(n.source)}${n.source&&n.date?' · ':''}${esc(n.date)}</small></div>`;
-    if(i===2 && extra[2]) h += `<figure class="pp-fig icon"><img src="${extra[2]}" alt=""></figure>`;
   });
   h += `</div>`;
   document.getElementById('paper').innerHTML = h;
