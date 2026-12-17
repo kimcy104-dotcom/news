@@ -15,7 +15,32 @@ CATEGORIES = {
 }
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-MODEL = "gemini-2.0-flash"
+
+
+def pick_available_model() -> str:
+    """현재 API 키에서 generateContent를 지원하는 모델을 자동으로 선택"""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    req = urllib.request.Request(url, method="GET")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    supported = [
+        m["name"].replace("models/", "")
+        for m in data.get("models", [])
+        if "generateContent" in m.get("supportedGenerationMethods", [])
+    ]
+    if not supported:
+        raise RuntimeError(f"사용 가능한 모델이 없습니다: {data}")
+
+    # flash -> hydrogen -> pro -> 첫 번째 모델 순으로 우선 선택
+    for keyword in ("flash", "hydrogen", "pro"):
+        for name in supported:
+            if keyword in name.lower():
+                print(f"[자동 선택된 모델]: {name}")
+                return name
+
+    print(f"[자동 선택된 모델]: {supported[0]}")
+    return supported[0]
 
 
 def fetch_rss(query: str, limit: int = 8) -> list[dict]:
@@ -54,9 +79,7 @@ def fetch_rss(query: str, limit: int = 8) -> list[dict]:
     return items
 
 
-def summarize_with_gemini(cat_key: str, articles: list[dict], today: str) -> dict:
-    extra_rule = ""
-    extra_schema = ""
+def summarize_with_gemini(model: str, cat_key: str, articles: list[dict], today: str) -> dict:
     if cat_key == "fashion":
         extra_rule = '- celebs: 기사에서 언급된 화제 셀럽 이름 3~6명 (없으면 [])\n- blogs: []'
         extra_schema = '  "celebs": ["셀럽1", "셀럽2"],\n  "blogs": [],\n'
@@ -95,7 +118,7 @@ def summarize_with_gemini(cat_key: str, articles: list[dict], today: str) -> dic
 {json.dumps(articles, ensure_ascii=False, indent=2)}
 """.strip()
 
-    api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={GEMINI_API_KEY}"
+    api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
@@ -116,6 +139,7 @@ def summarize_with_gemini(cat_key: str, articles: list[dict], today: str) -> dic
 def main():
     kst = datetime.timezone(datetime.timedelta(hours=9))
     today = datetime.datetime.now(kst).strftime("%Y-%m-%d")
+    model = pick_available_model()
 
     news_data = {"updated": today}
     for cat_key, query in CATEGORIES.items():
@@ -123,7 +147,7 @@ def main():
         if not articles:
             news_data[cat_key] = {"keywords": [], "overview": "", "summary": [], "news": []}
             continue
-        news_data[cat_key] = summarize_with_gemini(cat_key, articles, today)
+        news_data[cat_key] = summarize_with_gemini(model, cat_key, articles, today)
 
     js_content = (
         "// 자동 업데이트된 뉴스 데이터 파일 (GitHub Actions)\n"
