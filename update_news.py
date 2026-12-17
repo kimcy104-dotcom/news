@@ -15,7 +15,7 @@ CATEGORIES = {
 }
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-2.0-flash"
 
 
 def fetch_rss(query: str, limit: int = 8) -> list[dict]:
