@@ -16,8 +16,7 @@
   html,body{min-height:100%}
   body{
     font-family:'Gaegu','Jua',system-ui,sans-serif; color:var(--ink);
-    background:
-      repeating-linear-gradient(90deg,#fff 0 22px,#ffe1ea 22px 44px);
+    background:repeating-linear-gradient(90deg,#fff 0 22px,#ffe1ea 22px 44px);
     overflow-x:hidden;
   }
   .screen{display:none;min-height:100vh}
@@ -153,9 +152,107 @@
   }
   a.note-card:hover{background:#fff5f8;transform:translateY(-2px);cursor:pointer}
   .note-card b{font-size:1.05cqw;color:#b0567a;line-height:1.25}
-  .note-card p{font-
-window.addEventListener('hashchange', route);
-route();
-</script>
-</body>
-</html>
+  .note-card p{font-size:.95cqw;line-height:1.4;color:#5a434c;word-break:keep-all}
+  .note-card small{font-size:.75cqw;color:#b9879b;font-weight:700;margin-top:.15em}
+
+  .pic{background:transparent;display:flex;align-items:center;justify-content:center;min-height:12cqw;padding:6%}
+  .pic img{max-width:86%;max-height:11cqw;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+  .pic.dash{outline:2px dashed #b9909f;outline-offset:-8px;border-radius:14px}
+  .ptitle{font-family:'Jua';color:#c25b7e;font-size:1.7cqw;margin:0 0 .5em .2em;display:flex;justify-content:space-between;align-items:baseline}
+  .ptitle small{font-family:'Noto Sans KR',sans-serif;font-size:.9cqw;color:#b893a2}
+
+  /* 가운데: 마케팅 = 모눈 스케치 종이 */
+  .panel.grid-mode{background:#f4f0e6 url('img/marketing_paper.jpg') top center/100% auto no-repeat local;
+    border-radius:1.2cqw;padding:10.6cqw 1.3cqw 1.2cqw 3.1cqw}
+  .panel.grid-mode .ptitle{font-family:'Gaegu','Jua',cursive;font-weight:700;color:#1f2a44;font-size:2cqw;margin-bottom:.4em}
+  .panel.grid-mode .ptitle small{color:#4a5570;font-size:.95cqw}
+  .panel.grid-mode .collage{gap:.6cqw}
+  .panel.grid-mode .sc{box-shadow:0 .25cqw .5cqw rgba(30,30,50,.18);transform:rotate(var(--r,0deg))}
+  .panel.grid-mode .pic{background:transparent}
+  .panel.grid-mode .pic.dash{outline-color:#6b7590}
+
+  /* 마케팅: 논문 정리 노트 */
+  .papers{display:none}
+  .panel.papers-mode .collage{display:none}
+  .panel.papers-mode .papers{display:flex;flex-direction:column;gap:.9cqw}
+  .pn{font-family:'Gaegu','Noto Sans KR',cursive;color:#1f2a44;background:rgba(255,253,246,.82);border-left:.35cqw solid #e58aa9;
+    padding:.7cqw .9cqw;box-shadow:0 .2cqw .5cqw rgba(30,30,50,.12)}
+  .pn .no{font-family:'Noto Sans KR',sans-serif;font-size:.72cqw;font-weight:700;color:#d2507c;letter-spacing:.04em}
+  .pn h4{font-family:'Noto Sans KR',sans-serif;font-size:1.05cqw;font-weight:700;line-height:1.3;margin:.15cqw 0 .2cqw}
+  .pn h4 a{color:inherit;text-decoration:none}
+  .pn h4 a:hover{text-decoration:underline}
+  .pn .meta{font-family:'Noto Sans KR',sans-serif;font-size:.75cqw;color:#5d6680;margin-bottom:.35cqw}
+  .pn dl{display:grid;grid-template-columns:auto 1fr;gap:.15cqw .5cqw;font-size:1.05cqw;line-height:1.3}
+  .pn dt{font-weight:700;color:#3b4a6b;white-space:nowrap}
+  .pn dd{margin:0}
+  .pn-empty{font-family:'Gaegu',cursive;font-size:1.3cqw;color:#3b4a6b;line-height:1.5;padding:.4cqw .2cqw}
+  .pn-empty b{font-size:1.6cqw;display:block;margin-bottom:.2cqw}
+
+  /* 칸 배경 바꾸기 버튼 */
+  .pbg-btn{position:absolute;z-index:6;width:2.1cqw;height:2.1cqw;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:1.05cqw;line-height:2.1cqw;padding:0}
+  .pbg-btn:hover{transform:scale(1.1)}
+  .panel.custom-bg,.rpanel.custom-bg{background-attachment:local}
+
+  /* 가운데: 신문 지면 (경제·정치·사회) */
+  .paper{display:none}
+  .panel.paper-mode{background:#fbf8f1;padding:1.1cqw 1.2cqw;border-radius:1.2cqw;
+    box-shadow:inset 0 0 0 1px #e6dccb;scrollbar-width:none}
+  .panel.paper-mode .ptitle,.panel.paper-mode .collage{display:none}
+  .panel.paper-mode .paper{display:block}
+  .paper{font-family:'Noto Serif KR','Nanum Myeongjo',serif;color:#1d1a18}
+  .pp-mast{display:flex;justify-content:space-between;align-items:flex-end;font-family:'Noto Sans KR',sans-serif;
+    font-size:.78cqw;color:#555;border-bottom:.12cqw solid #1d1a18;padding-bottom:.25cqw}
+  .pp-mast b{font-family:'Noto Serif KR',serif;font-size:1.05cqw;color:#1d1a18;letter-spacing:.04em}
+  .pp-sec{display:flex;align-items:baseline;gap:.6cqw;border-bottom:.06cqw solid #1d1a18;padding:.35cqw 0 .3cqw;margin-bottom:.6cqw}
+  .pp-sec .en{font-family:'Noto Serif KR',serif;font-size:2cqw;color:#d23c6a;letter-spacing:.02em;line-height:1}
+  .pp-sec .ko{font-family:'Noto Sans KR',sans-serif;font-size:.85cqw;color:#333}
+  .pp-head{font-size:1.75cqw;font-weight:700;line-height:1.28;text-align:center;letter-spacing:-.02em;margin:.2cqw .4cqw .55cqw}
+  .pp-head a{color:inherit;text-decoration:none}
+  .pp-head a:hover{text-decoration:underline}
+  .pp-byline{font-family:'Noto Sans KR',sans-serif;font-size:.72cqw;color:#777;text-align:center;margin:-.3cqw 0 .6cqw}
+  .pp-cols{column-count:2;column-gap:1cqw;column-rule:.05cqw solid #cfc6b6}
+  .pp-art{break-inside:avoid;margin-bottom:.75cqw}
+  .pp-art h4{font-size:1.02cqw;font-weight:700;line-height:1.3;margin-bottom:.2cqw;letter-spacing:-.01em}
+  .pp-art h4 a{color:inherit;text-decoration:none}
+  .pp-art h4 a:hover{text-decoration:underline}
+  .pp-art p{font-size:.85cqw;line-height:1.55;text-align:justify;color:#2b2724}
+  .pp-art small{display:block;font-family:'Noto Sans KR',sans-serif;font-size:.7cqw;color:#b0657f;margin-top:.15cqw}
+  .pp-fig{break-inside:avoid;margin:.1cqw 0 .7cqw;text-align:center}
+  .pp-fig img{width:100%;max-height:11cqw;object-fit:cover;border-radius:.4cqw;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  .pp-fig.icon img{width:auto;max-width:88%;max-height:9cqw;object-fit:contain}
+  .pp-fig figcaption{font-family:'Noto Sans KR',sans-serif;font-size:.68cqw;color:#666;margin-top:.2cqw;text-align:left}
+  .pp-ph{height:.55cqw;background:#e9e2d5;border-radius:2px;margin:.35cqw 0}
+  .pp-empty{font-family:'Noto Sans KR',sans-serif;font-size:.82cqw;color:#8a7f74;text-align:center;margin:.4cqw 0 .6cqw}
+
+  /* 오른쪽: 기사 목록 칸 */
+  .rpanel{background:#f6e4ec;border-radius:2.2cqw;padding:1.3cqw 1.5cqw;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#eab3c7 transparent}
+  .nl{display:flex;flex-direction:column;gap:.8cqw}
+  .ni{display:block;background:#fff;border-radius:1cqw;padding:.9cqw 1.1cqw;text-decoration:none;color:#3b2a30;
+    font-family:'Noto Sans KR',sans-serif;border-left:.45cqw solid #f2a9c2;transition:transform .15s}
+  a.ni:hover{transform:translateX(3px)}
+  .ni b{display:block;font-size:1.15cqw;line-height:1.3}
+  .ni p{font-size:.95cqw;line-height:1.35;color:#6d5a61;margin-top:.25em}
+  .ni small{display:block;font-size:.85cqw;color:#d06b90;margin-top:.3em}
+  .empty{font-family:'Noto Sans KR',sans-serif;color:#b08a99;font-size:1.2cqw;text-align:center;padding:12% 6%;line-height:1.5}
+
+  /* 좁은 화면(모바일) */
+  @media (max-width:760px){
+    .desk{aspect-ratio:auto;container-type:normal;overflow:visible;box-shadow:none;background:transparent;
+      display:flex;flex-direction:column;gap:12px}
+    .desk>img.bg,.desk .deco{display:none}
+    .desk .ov{position:static;width:auto;height:auto;overflow:visible}
+    .note{font-size:15px;padding:16px;border-radius:12px;order:-1}
+    .celebs{font-size:15px}
+    .pbg-btn{display:none}
+    .pn h4{font-size:15px} .pn .meta,.pn .no{font-size:11px} .pn dl{font-size:15px} .pn-empty{font-size:16px} .pn-empty b{font-size:19px}
+    .panel.paper-mode{padding:14px}
+    .pp-mast{font-size:11px} .pp-mast b{font-size:14px} .pp-sec .en{font-size:26px} .pp-sec .ko{font-size:12px}
+    .pp-head{font-size:21px} .pp-byline{font-size:11px} .pp-cols{column-count:1}
+    .pp-art h4{font-size:15px} .pp-art p{font-size:13px} .pp-art small,.pp-fig figcaption,.pp-empty{font-size:11px}
+    .pp-fig img{max-height:160px}
+    .note .nh,.foot{font-size:12px} .note .nh i{width:14px;height:14px} .foot i{width:11px;height:11px}
+    .panel,.rpanel{border-radius:18px;padding:14px}
+    .ptitle{font-size:20px} .ptitle small{font-size:12px}
+    .sc,.note-card{min-height:120px} .sc .th{width:26px;height:26px} .sc .h b,.note-card b{font-size:14px} .sc .h small,.note-card small{font-size:11px}
+    .sc p{font-size:15px} .note-card p{font-size:13
