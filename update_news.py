@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -14,25 +15,31 @@ CATEGORIES = {
     "marketing": "마케팅 캠페인 OR 브랜딩",
 }
 
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 
 
 def pick_available_model() -> str:
-    """현재 API 키에서 generateContent를 지원하는 모델을 자동으로 선택"""
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     req = urllib.request.Request(url, method="GET")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"모델 목록 조회 실패 HTTP {e.code}: {err_body}")
 
     supported = [
         m["name"].replace("models/", "")
         for m in data.get("models", [])
         if "generateContent" in m.get("supportedGenerationMethods", [])
+        and "embedding" not in m["name"].lower()
+        and "tts" not in m["name"].lower()
+        and "image" not in m["name"].lower()
     ]
     if not supported:
         raise RuntimeError(f"사용 가능한 모델이 없습니다: {data}")
 
-    # flash -> hydrogen -> pro -> 첫 번째 모델 순으로 우선 선택
+    # flash -> hydrogen -> pro 순으로 우선 선택
     for keyword in ("flash", "hydrogen", "pro"):
         for name in supported:
             if keyword in name.lower():
@@ -121,7 +128,6 @@ def summarize_with_gemini(model: str, cat_key: str, articles: list[dict], today:
     api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-      
     }
     req = urllib.request.Request(
         api_url,
@@ -129,10 +135,16 @@ def summarize_with_gemini(model: str, cat_key: str, articles: list[dict], today:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        result = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {e.code} 오류 내용: {err_body}")
 
-    text = result["candidates"][0]["content"]["parts"][0]["text"]
+    text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return json.loads(text)
 
 
