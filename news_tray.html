@@ -401,23 +401,35 @@ function buildTray(){
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.title = c.name + ' 뉴스 보기';
-    Object.assign(cell.style,{left:L+'%',top:T+'%',width:W+'%',height:H+'%'});
+    Object.assign(cell.style,{
+      left:L+'%', top:T+'%', width:W+'%', height:H+'%',
+      display:'flex', alignItems:'center', justifyContent:'center'
+    });
     cell.onclick = ()=>go(c.key);
 
     const src = iconSrc(chosen[c.key]);
     const big = i>=3;
     const img = document.createElement('img');
     img.className = 'stk'; img.src = src; img.alt = c.name; img.draggable = false;
-    img.style.maxWidth  = (big ? 86 : 78)+'%';
-    img.style.maxHeight = (big ? 74 : 70)+'%';
-    img.style.left = '50%'; img.style.top = '8%'; img.style.visibility = 'hidden';
-    img.style.rotate = (chosen[c.key]==='kitty_car' ? -2 : [-6,5,-4,6,-3][i])+'deg';
-    img.onload = ()=>{
-      const w = img.offsetWidth/cell.offsetWidth*100, h = img.offsetHeight/cell.offsetHeight*100;
-      img.style.left = (50 - w/2)+'%';
-      img.style.top  = Math.max(3, (86 - h)/2)+'%';
-      img.style.visibility = 'visible';
-    };
+    Object.assign(img.style,{
+      position:'static',
+      maxWidth:(big ? 78 : 70)+'%',
+      maxHeight:(big ? 68 : 62)+'%',
+      objectFit:'contain',
+      marginBottom:'10%'
+    });
+    img.onclick = (ev)=>{ ev.stopPropagation(); go(c.key); };
+    cell.appendChild(img);
+
+    const tag = document.createElement('span');
+    tag.className = 'tag'; tag.textContent = c.name;
+    tag.style.background = c.tag.bg; tag.style.bottom = c.tag.bottom;
+    if(c.tag.right) tag.style.right = c.tag.right; else tag.style.left = c.tag.left;
+    if(c.tag.center) tag.style.transform = 'translateX(-50%)';
+    cell.appendChild(tag);
+    stage.appendChild(cell);
+  });
+}
     img.onclick = (ev)=>{ ev.stopPropagation(); go(c.key); };
     cell.appendChild(img);
 
