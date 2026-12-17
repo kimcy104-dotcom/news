@@ -121,7 +121,7 @@ def summarize_with_gemini(model: str, cat_key: str, articles: list[dict], today:
     api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
+      
     }
     req = urllib.request.Request(
         api_url,
